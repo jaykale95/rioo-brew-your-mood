@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brew Your Mood</title>
+<meta name="claude:search" content="A mobile coffee quiz, built as a concept pitch for Blue Tokai. Pick a mood, taste and brewing gear to get a coffee, a recipe and a shareable Brew Card, then compare tastes with a friend using a brew code.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--ink:#17245c;--card:#fff;--line:#c6cde3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1638;--ink:#eef1ff;--card:#1a2352;--line:#36417a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1638;--ink:#eef1ff;--card:#1a2352;--line:#36417a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif}
+main{max-width:420px;margin:auto;padding:20px;animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(24px)}}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.02;margin:12px 0}
+h1{font-size:3.6rem;font-weight:800;letter-spacing:-.03em}
+h2{font-size:2rem;font-weight:800}
+h3{margin:18px 0 8px;font-size:1rem}
+button,.btn,input{font:600 1rem Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px}
+button,.btn{cursor:pointer;text-align:center;text-decoration:none;display:block}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid #e8833a;outline-offset:2px}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink);width:100%;margin-top:12px;border-radius:40px}
+.go:disabled{opacity:.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.on{background:var(--ink);color:var(--bg)}
+.mood{height:150px;text-align:left;border:0;color:#17245c;display:flex;flex-direction:column;justify-content:flex-end;font:800 1.3rem 'Bricolage Grotesque',system-ui,sans-serif}
+.mood span{font-size:2.4rem;margin-bottom:auto}
+.cup{width:150px;height:160px;margin:36px auto;border:6px solid var(--ink);border-radius:8px 8px 70px 70px;position:relative;overflow:hidden}
+.cup i{position:absolute;inset:auto 0 0;height:55%;background:var(--m,#8a5537);transition:height .3s}
+.fill i{animation:fill 1.7s ease-in-out forwards}
+@keyframes fill{from{height:0}to{height:88%}}
+.label{background:var(--m);color:#17245c;border-radius:6px 6px 28px 28px;padding:22px}
+.label h2{font-size:2.6rem}
+.label dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;border-top:2px solid;padding-top:12px;margin:14px 0 0}
+dt{font-weight:600}dd{margin:0}
+input{width:100%;margin-top:8px}
+.back{background:none;border:0;padding:4px 0}
+small{display:block;margin-top:24px;opacity:.75}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const MOODS=[['Energetic','⚡','#ffc94d','Pour it over ice for a sharp lift.'],['Relaxed','🌿','#a8dcb5','Add warm milk and take it slow.'],['Focused','🎯','#a9c4ff','Drink it black, one cup, notifications off.'],['Adventurous','🧭','#ffac96','Try a squeeze of orange peel over the cup.']];
+const STR=['Light','Medium','Bold'],FLAV=['Chocolatey','Fruity','Nutty'],GEAR=['French press','Pour-over','Moka pot','No equipment'],TIME=['5 minutes','10 minutes or more'];
+const RECIPE=[['15 g to 250 ml','Coarse','4 min steep'],['15 g to 240 ml','Medium-fine','About 3 min'],['Fill the basket','Fine','About 5 min'],['1 sachet to 180 ml','Ready ground','About 3 min']];
+const SHOP='https://bluetokaicoffee.com/collections/coffee';
+let a={},friend=null;
+const app=document.getElementById('app');
+const parse=c=>/^[0-3][0-2][0-2][0-3]$/.test(c)?[...c].map(Number):null;
+function coffee(){
+ if(a.g===3)return['Attikan Estate Easy Pour','Dark chocolate, figs, roasted almonds','Medium-dark'];
+ if(a.f===1)return['Seethargundu Estate','Sweet lime, apricot, black tea','Light'];
+ if(a.f===0&&a.s===2)return['Vienna Roast','Cocoa, oaky, bittersweet','Dark'];
+ if(a.f===0&&a.s===1||a.f===2&&a.s===2)return['Attikan Estate','Dark chocolate, figs, roasted almonds','Medium-dark'];
+ return['Silver Oak Cafe Blend','Hazelnut, honey, grapes','Medium'];
+}
+function show(h){app.innerHTML=h;app.style.animation='none';app.offsetWidth;app.style.animation='';scrollTo(0,0)}
+function btn(t,fn,cls='go'){const id='b'+Math.random().toString(36).slice(2);setTimeout(()=>{const e=document.getElementById(id);if(e)e.onclick=fn});return`<button id="${id}" class="${cls}">${t}</button>`}
+function home(){a={};document.documentElement.style.removeProperty('--m');
+ show(`<h1>Brew Your Mood</h1><p>Tell us how you feel. We’ll find your coffee and how to make it.</p><div class="cup"><i></i></div>${friend?'<p><b>A friend sent you their brew.</b> Take the quiz to see how well you match.</p>':''}${btn('Find my brew',mood)}<small>Concept pitch, not an official Blue Tokai site.</small>`)}
+function mood(){show(`${btn('← Back',home,'back')}<h2>How are you feeling?</h2><div class="grid">${MOODS.map((m,i)=>btn(`<span>${m[1]}</span>${m[0]}`,()=>{a.m=i;document.documentElement.style.setProperty('--m',m[2]);taste()},'mood m'+i)).join('')}</div><style>${MOODS.map((m,i)=>`.m${i}{background:${m[2]}}`).join('')}</style>`)}
+function picks(title,key,list,again){return`<h3>${title}</h3><div class="grid">${list.map((x,i)=>btn(x,()=>{a[key]=i;const y=scrollY;again();scrollTo(0,y)},a[key]===i?'on':'')).join('')}</div>`}
+function taste(){show(`${btn('← Back',mood,'back')}<h2>How do you like it?</h2>${picks('Strength','s',STR,taste)}${picks('Flavour','f',FLAV,taste)}${btn('Next',gear)}`);app.style.animation='none';app.querySelector('.go').disabled=a.s==null||a.f==null}
+function gear(){show(`${btn('← Back',taste,'back')}<h2>What can you brew with?</h2>${picks('Equipment','g',GEAR,gear)}${picks('Time you have','t',TIME,gear)}${btn('Brew it',brewing)}`);app.style.animation='none';app.querySelector('.go').disabled=a.g==null||a.t==null}
+function brewing(){show(`<h2>Finding your cup…</h2><div class="cup fill"><i></i></div>`);setTimeout(result,1800)}
+function result(){
+ const [name,notes,roast]=coffee(),m=MOODS[a.m],r=RECIPE[a.g],code=''+a.m+a.s+a.f+a.g;
+ let match='';
+ if(friend){const n=[a.m,a.s,a.f,a.g].filter((v,i)=>v===friend[i]).length;match=`<h2>${25+n*18}% brew match</h2><p>You and your friend made ${n} of the same 4 picks.</p>`}
+ const msg=`My ${m[0].toLowerCase()} brew is ${name} (${notes}). My brew code is ${code}. Take the Brew Your Mood quiz and see if we match.`;
+ show(`${match}<div class="label"><div>Your ${m[0].toLowerCase()} brew ${m[1]}</div><h2>${name}</h2><div>${notes}</div><dl><dt>Roast</dt><dd>${roast}</dd><dt>Brew with</dt><dd>${GEAR[a.g]}</dd><dt>Ratio</dt><dd>${r[0]}</dd><dt>Grind</dt><dd>${r[1]}</dd><dt>Time</dt><dd>${r[2]}</dd></dl><p>${m[3]}${a.t?' With time to spare, warm the cup first.':''}</p></div>
+ <a class="btn go" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>
+ <a class="btn go" target="_blank" rel="noopener" href="${SHOP}">Shop Blue Tokai coffee</a>
+ <h3>Brew with a friend</h3><p>Your brew code is <b>${code}</b>. Got a friend’s code?</p><input id="c" inputmode="numeric" maxlength="4" aria-label="Friend’s brew code" placeholder="Enter their code">${btn('Check our match',()=>{const c=parse(document.getElementById('c').value.trim());if(c){friend=c;result()}else document.getElementById('e').textContent='Enter the 4-digit code from your friend’s message.'})}<p id="e" role="alert"></p>${btn('Start again',()=>{friend=null;home()})}`)}
+friend=parse(location.hash.replace('#brew-',''));
+home();
+</script>
+</body>
+</html>
