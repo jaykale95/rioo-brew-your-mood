@@ -72,7 +72,7 @@ function result(){
  const [name,notes,roast]=coffee(),m=MOODS[a.m],r=RECIPE[a.g],code=''+a.m+a.s+a.f+a.g;
  let match='';
  if(friend){const n=[a.m,a.s,a.f,a.g].filter((v,i)=>v===friend[i]).length;match=`<h2>${25+n*18}% brew match</h2><p>You and your friend made ${n} of the same 4 picks.</p>`}
- const msg=`My ${m[0].toLowerCase()} brew is ${name} (${notes}). My brew code is ${code}. Take the Brew Your Mood quiz and see if we match.`;
+ const msg=`My ${m[0].toLowerCase()} brew is ${name} (${notes}). My brew code is ${code}. Take the Brew Your Mood quiz and see if we match. ${location.origin+location.pathname}#brew-${code}`;
  show(`${match}<div class="label"><div>Your ${m[0].toLowerCase()} brew ${m[1]}</div><h2>${name}</h2><div>${notes}</div><dl><dt>Roast</dt><dd>${roast}</dd><dt>Brew with</dt><dd>${GEAR[a.g]}</dd><dt>Ratio</dt><dd>${r[0]}</dd><dt>Grind</dt><dd>${r[1]}</dd><dt>Time</dt><dd>${r[2]}</dd></dl><p>${m[3]}${a.t?' With time to spare, warm the cup first.':''}</p></div>
  <a class="btn go" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>
  <a class="btn go" target="_blank" rel="noopener" href="${SHOP}">Shop Blue Tokai coffee</a>
